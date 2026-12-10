@@ -25,8 +25,8 @@ button,select,textarea,input{font:inherit;color:inherit}
 .st b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}.st span{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<header class="top"><div class="brand"><span class="dot"></span>Retention queue</div><div class="who">Pilot team · Northeast region · Loan officer view</div></header>
-<p class="note">Prototype with made-up borrowers. Nothing is sent.</p>
+<header class="top"><div class="brand"><span class="dot"></span>Mortgage Retention Desk</div><div class="who">Loan officer workspace · Pilot: Northeast · Signed in as J. Rivera · All actions logged</div></header>
+<p class="note">Prototype with fictional borrowers and data. Nothing is sent to anyone.</p>
 <section class="stats" id="stats"></section>
 
 <style>
@@ -64,7 +64,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 .box{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .lb{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
 .sig{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.sig:first-of-type{border-top:0}.src{font-size:12px;font-weight:600;color:var(--mute)}.dt{font-size:12px;color:var(--mute);white-space:nowrap}
+.sig:first-of-type{border-top:0}.ok{color:#4a7a12;font-weight:600}.src{font-size:12px;font-weight:600;color:var(--mute)}.dt{font-size:12px;color:var(--mute);white-space:nowrap}
 .why{background:var(--lav);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .offer{display:grid;gap:6px}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
@@ -73,7 +73,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .n{background:var(--bg);border-radius:10px;padding:8px 10px}.n b{display:block;font-size:17px;white-space:nowrap}.n span{font-size:12px;color:var(--mute)}
 .fl{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;background:var(--lime);border-radius:10px;padding:8px 12px}
-textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px;background:transparent;font-size:16px;resize:vertical}
+textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:12px;padding:12px;background:transparent;font-size:16px;resize:vertical}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .btn{min-height:44px;border-radius:12px;padding:0 18px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
 .btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -126,6 +126,9 @@ const money=v=>'$'+Math.round(v).toLocaleString('en-US');
 const pmt=(bal,r,yrs)=>{const i=r/1200,n=yrs*12;return bal*i/(1-Math.pow(1+i,-n))};
 const RISK={vh:'Very high',hi:'High',md:'Medium'};
 const keepVal=b=>b.bal*0.09;
+const CHECKS=[['Contact','Customer has opted in to marketing contact'],['Eligibility','24 of 24 payments on time; within loan-to-value policy'],['Fair lending','Offer drawn from the menu every borrower with this profile receives'],['Data','Read in place; no customer data leaves the bank']];
+function trail(b){const t=[['Agent','Signals gathered from account, online, call and branch data','06:02'],['Agent','Likely reason identified: '+b.reason.toLowerCase(),'06:02'],['Agent','Offer checked against menu v3.2','06:03'],['Agent','Message drafted for review','06:03']];
+ if(st.done[b.id]) t.push(['J. Rivera','Offer approved and sent','Now']); else if(st.skipped[b.id]) t.push(['J. Rivera','Skipped: '+st.skipped[b.id],'Now']); else t.push(['Pending','Awaiting loan officer approval','–']); return t}
 
 function stats(){
   const sent=Object.keys(st.done).length,skip=Object.keys(st.skipped).length;
@@ -143,11 +146,12 @@ function list(){
 }
 function msg(b,o){
   const first=b.name.split(' ')[0];
-  if(o.move) return `Hi ${first},\n\nCongratulations on the new job. When you're ready to buy your next home, we can pre-approve you so you keep the same team you know. Would a quick call this week help?\n\nBest,\nYour loan officer`;
-  if(o.call) return `Hi ${first},\n\nI'd like to set up a quick review of your mortgage to see if a lower rate could save you money. Do you have 15 minutes this week?\n\nBest,\nYour loan officer`;
-  if(o.heloc) return `Hi ${first},\n\nIf you're planning home improvements, a home equity line lets you borrow against your home while keeping your current ${b.rate.toFixed(2)}% mortgage. Happy to walk you through it this week.\n\nBest,\nYour loan officer`;
+  const sig='\n\nWarm regards,\nJ. Rivera, Mortgage Loan Officer\n\nAll loans subject to credit approval. Rates and terms may change. Equal Housing Lender.';
+  if(o.move) return `Dear ${first},\n\nCongratulations on your new role. As you plan your move, we would be glad to pre-approve you for your next home, so the team that knows you stays with you. Would a short call this week be helpful?`+sig;
+  if(o.call) return `Dear ${first},\n\nAs a valued customer, you are eligible for a complimentary review of your mortgage. In 15 minutes we can see whether a lower rate would reduce your monthly payment. May I schedule a time that suits you this week?`+sig;
+  if(o.heloc) return `Dear ${first},\n\nThank you for being with us. If you are planning work on your home, a home equity line of credit lets you draw on your home's value while keeping your current ${b.rate.toFixed(2)}% mortgage rate. I would be happy to walk you through your options this week.`+sig;
   const save=pmt(b.bal,b.rate,b.yrs)-pmt(b.bal,o.r,b.yrs);
-  return `Hi ${first},\n\nAs a valued customer, we can refinance your mortgage at ${o.r.toFixed(2)}%${o.cost&&!o.heloc?' and cover your closing costs':''}. That lowers your payment by about ${money(save)} a month, with no new lender and a faster close.\n\nCan I call you tomorrow to lock it in?\n\nBest,\nYour loan officer`;
+  return `Dear ${first},\n\nThank you for your loyalty. As a valued customer, you are eligible to refinance with us at ${o.r.toFixed(2)}%${o.cost?' with your closing costs covered':''}. That would lower your monthly payment by about ${money(save)}, with no new lender to get to know and a faster close, since we already have your file.\n\nMay I call you tomorrow to secure this rate for you?`+sig;
 }
 function detail(){
   const b=B.find(x=>x.id===st.sel); const o=b.offers.find(x=>x.on)||b.offers[0];
@@ -155,16 +159,22 @@ function detail(){
   const status=st.done[b.id]?`<div class="state" style="background:var(--lime)">Offer sent. Follow-up call due in 2 days. The outcome feeds next week's ranking.</div>`
    :st.skipped[b.id]?`<div class="state" style="background:var(--line)">Skipped: ${esc(st.skipped[b.id])}. Logged so the ranking learns from it.</div>`:'';
   $('#detail').innerHTML=`
-  <div class="dh"><div><h1>${esc(b.name)}</h1><div class="sub">${money(b.bal)} at ${b.rate.toFixed(2)}% · today's rate ${MKT.toFixed(2)}%</div></div>
+  <div class="dh"><div><h1>${esc(b.name)}</h1><div class="sub">Loan ••• ${(b.bal/1000%10000).toFixed(0).padStart(4,"0")} · ${money(b.bal)} at ${b.rate.toFixed(2)}% · today\'s rate ${MKT.toFixed(2)}%</div></div>
    <span class="tag ${b.risk}" style="font-size:13px;padding:5px 12px">${RISK[b.risk]} risk · ${b.score}/100</span></div>
   <div class="grid">
    <div class="box"><div class="lb">Why flagged</div>
     ${b.sig.map(s=>`<div class="sig"><span class="src">${esc(s[0])}</span><span>${esc(s[1])}</span><span class="dt">${esc(s[2])}</span></div>`).join('')}
     <div class="why"><b>Likely reason: ${esc(b.reason)}</b><br>${esc(b.summary)}</div></div>
-   <div class="box"><div class="lb">Offer, from your approved list</div><div class="offer">
+   <div class="box"><div class="lb">Offer, from the approved offer menu (v3.2)</div><div class="offer">
     ${b.offers.map((x,i)=>`<label class="opt"><input type="radio" name="o" value="${i}" ${x===o?'checked':''}><span><b>${esc(x.t)}</b><small>${x.move?'Keeps the relationship after the sale':x.call?'No rate change yet':x.heloc?'Mortgage payment unchanged':'New payment '+money(pmt(b.bal,x.r,b.yrs))+' a month'}</small></span></label>`).join('')}</div>
-    <div class="nums"><div class="n"><b>${o.move||o.call||o.heloc?'–':money(now-nw)}</b><span>Saved a month</span></div><div class="n"><b>${money(o.cost)}</b><span>Offer cost to you</span></div><div class="n"><b>${money(keepVal(b))}</b><span>Worth keeping</span></div></div>
+    <div class="nums"><div class="n"><b>${o.move||o.call||o.heloc?'–':money(now-nw)}</b><span>Saved a month</span></div><div class="n"><b>${money(o.cost)}</b><span>Offer cost to you</span></div><div class="n"><b>${money(keepVal(b))}</b><span>Lifetime value of keeping</span></div></div>
     <div class="fl">Fair lending check passed: same terms offered to every borrower with this profile</div></div>
+  </div>
+  <div class="grid">
+   <div class="box"><div class="lb">Pre-contact checks</div>
+    ${CHECKS.map(c=>`<div class="sig"><span class="src">${esc(c[0])}</span><span>${esc(c[1])}</span><span class="dt ok">Passed</span></div>`).join('')}</div>
+   <div class="box"><div class="lb">Audit trail</div>
+    ${trail(b).map(t=>`<div class="sig"><span class="src">${esc(t[0])}</span><span>${esc(t[1])}</span><span class="dt">${esc(t[2])}</span></div>`).join('')}</div>
   </div>
   <div class="box" style="margin-top:14px"><div class="lb">Message, drafted for you</div>
    <textarea id="msg" aria-label="Message to borrower">${esc(msg(b,o))}</textarea>
@@ -177,7 +187,7 @@ function render(){stats();list();detail()}
 document.addEventListener('click',e=>{
   const it=e.target.closest('.item'); if(it){st.sel=it.dataset.id;render();return}
   const ch=e.target.closest('.chip'); if(ch){st.f=ch.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===ch));list();return}
-  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast(`Sent to ${b.name} (prototype: nothing actually sent)`);return}
+  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast(`Approved and logged for ${b.name} (prototype: nothing is sent)`);return}
   if(e.target.id==='skip'){const r=$('#why').value;if(!r){toast('Pick a reason so the ranking can learn');return}const b=B.find(x=>x.id===st.sel);delete st.done[b.id];st.skipped[b.id]=r;render();toast('Skipped and logged');}
 });
 document.addEventListener('change',e=>{
