@@ -219,7 +219,7 @@ function main(){
     <div class="row"><span class="k">Verified quote</span><span>${b.quote?esc(pct(b.quote.r)+': '+b.quote.src):'None on file'}</span><span class="t"></span></div>
     <div class="row"><span class="k">Other lender</span><span>${b.lender?esc(b.lender):'Not known'}</span><span class="t"></span></div>
     ${b.stated?`<div class="row"><span class="k">Stated rate</span><span>${esc(b.stated)}; not used for pricing</span><span class="t"></span></div>`:''}
-    <p class="inc">Refinance incentive: ${pct(b.rate)} − ${pct(best(b))} = <b>${(b.rate-best(b)).toFixed(2)} points</b>. Most a kept borrower is worth: <b>${money(worth(b))}</b>.</p></section>
+    <p class="inc">Refinance incentive: ${pct(b.rate)} − ${pct(best(b))} = <b>${(b.rate-best(b)).toFixed(2)} points</b>. </p><p class="inc">Worth keeping, and the cap on any offer: ${NIM*100}% margin × ${money(b.bal)} × ${YRS} years = ${money(NIM*b.bal*YRS)}, plus ${money(ACQ)} not spent winning a new borrower (2% × $300,000 average loan) = <b>${money(worth(b))}</b>. ${YRS} years is shorter than the ~7-year average life (about 1/7 of kept loans repaid a year), to stay conservative. Program cost per borrower kept: ~$4,250 ($0.40M running + $0.45M offers ÷ 200 borrowers).</p></section>
    <section><h2>Offer</h2>
     <div class="rec">${recTxt}</div>
     <div class="opts">${os.map(o=>{const x=evOf(b,o);return `<label class="opt ${o.off?'off':''}"><input type="radio" name="o" value="${o.type}" ${o.type===cur.type?'checked':''} ${o.off||locked?'disabled':''}><span>${esc(o.t)}<small>${esc(o.d)}</small></span><span class="ev">${x?k(x.v):o.off?'Not offered':'No discount'}</span></label>`}).join('')}</div>
