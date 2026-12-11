@@ -187,7 +187,7 @@ function list(){
 }
 function msg(b,o){
   const first=b.name.split(' ')[0];
-  const sig='\n\nWarm regards,\nJohn Smith, Mortgage Loan Officer\n\nAll loans subject to credit approval. Rates and terms may change. Equal Housing Lender.';
+  const sig='\n\nWarm regards,\nMortgage Loan Officer\n\nAll loans subject to credit approval. Rates and terms may change. Equal Housing Lender.';
   const T={
    move:`Dear ${first},\n\nCongratulations on the new role. As the move takes shape, we would be glad to pre-approve a loan for the next home. Would a short call this week help?`,
    call:`Dear ${first},\n\nThank you for banking with us. I would like to make sure the mortgage still fits current plans. Is there a good time this week for a 15-minute call?`,
@@ -233,7 +233,7 @@ function main(){
      <button class="btn" id="skip">Skip</button></div>${status}</section>`;
   const checks=[['Contact','Opted in to contact','Passed'],['Eligibility','From likelihood of leaving and loan records: payments on time, within loan-to-value policy','Passed'],['Fair lending','Same menu and rules for every borrower with this profile','Passed'],['Price source','Rate sheet, market rates and verified quotes only','Passed'],['One offer','One offer per borrower',st.done[b.id]?'Sent':'None sent'],['Data','Read in place; no data leaves the bank','Passed']];
   const trail=[['06:02','Signals read from account, online, call and branch records'],['06:02','Risk score: '+Math.round(b.p*100)+'% likely to leave'],['06:03','Offer priced from rate sheet, market rates and verified quotes'],['06:03','Message drafted for approval']];
-  if(st.done[b.id]) trail.push(['Now','Approved by John Smith: '+cur.t]); else if(st.skipped[b.id]) trail.push(['Now','Skipped by John Smith: '+st.skipped[b.id]]); else trail.push(['','Awaiting loan officer approval']);
+  if(st.done[b.id]) trail.push(['Now','Approved by loan officer: '+cur.t]); else if(st.skipped[b.id]) trail.push(['Now','Skipped by loan officer: '+st.skipped[b.id]]); else trail.push(['','Awaiting loan officer approval']);
   $('#aside').innerHTML=`<h2>Checks before contact</h2>
    ${checks.map(c=>`<div class="row"><span class="k">${esc(c[0])}</span><span>${esc(c[1])}</span><span class="t">${c[2]}</span></div>`).join('')}
    <section><h2>Audit trail</h2>
