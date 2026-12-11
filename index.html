@@ -4,7 +4,7 @@
 <title>Mortgage Retention Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--side:#f7f7f5;--ink:#1a1a1a;--mute:#6a6a66;--line:#e4e4e0;--acc:#0b5a48;--accbg:#eef5f2;--neg:#a3321f;--negbg:#fbefec}
+:root{--bg:#fff;--side:#f5f6f7;--ink:#1a1a1a;--mute:#646a70;--line:#e3e5e8;--acc:#0b5a48;--accbg:#eef5f2;--neg:#a3321f;--negbg:#fbefec}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
 button,select,textarea,input{font:inherit;color:inherit}
@@ -26,7 +26,7 @@ h1,h2,p{margin:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .list{list-style:none;margin:0;padding:0}
 .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px;cursor:pointer}
-.item:hover{background:#efefec}.item[aria-current=true]{background:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.item:hover{background:#eceef0}.item[aria-current=true]{background:#fff;box-shadow:inset 3px 0 0 var(--acc)}
 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.nm{font-weight:600}
 .r2{font-size:13px;color:var(--mute);margin-top:2px}
 .lvl{font-size:12px;font-weight:600;white-space:nowrap}.lvl.strong{color:var(--acc)}.lvl.early{color:var(--mute)}.lvl.done{color:var(--ink)}
@@ -82,7 +82,7 @@ textarea{width:100%;min-height:290px;border:1px solid var(--line);border-radius:
 .toast.on{opacity:1}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
-<header class="top"><b>Mortgage Retention Desk</b><span>Northeast pilot · J. Rivera, Mortgage Loan Officer · Prototype with fictional borrowers; nothing is sent</span></header>
+<header class="top"><b>Mortgage Retention Desk</b><span>Northeast pilot · J. Rivera, Mortgage Loan Officer</span></header>
 <div class="bar" id="bar"></div>
 <main class="wrap">
 <nav class="q" aria-label="Flagged borrowers">
@@ -278,7 +278,7 @@ function detail(){
    ${checks(b,cur).map(c=>`<div class="row"><span class="k">${esc(c[0])}</span><span>${esc(c[1])}</span><span class="t ${c[2]==='Passed'?'pass':c[2]==='Failed'?'fail':''}">${c[2]}</span></div>`).join('')}
    <section><h2>Audit trail</h2>
    ${trail(b,cur).map(t=>`<div class="row"><span class="k">${esc(t[0])}</span><span>${esc(t[1])}: ${esc(t[2])}</span><span></span></div>`).join('')}</section>
-   <p class="note">Fictional borrowers and rates. Expected value assumes the borrower takes the offer; the A/B test measures how many actually do.</p>
+   <p class="note">Prototype: fictional borrowers and rates; nothing is sent. Expected value assumes the borrower accepts.</p>
   </aside>`;
 }
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
@@ -286,7 +286,7 @@ function render(){bar();list();detail()}
 document.addEventListener('click',e=>{
   const it=e.target.closest('.item'); if(it){st.sel=it.dataset.id;render();return}
   const ch=e.target.closest('.seg button'); if(ch){st.f=ch.dataset.f;document.querySelectorAll('.seg button').forEach(c=>c.setAttribute('aria-pressed',c===ch));list();return}
-  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast('Approved and logged for '+b.name+' (prototype: nothing is sent)');return}
+  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast('Approved and logged for '+b.name);return}
   if(e.target.id==='skip'){const r=$('#why').value;if(!r){toast('Pick a reason for skipping');return}const b=B.find(x=>x.id===st.sel);delete st.done[b.id];st.skipped[b.id]=r;render();toast('Skipped and logged')}
 });
 document.addEventListener('change',e=>{if(e.target.name==='o'){st.pick[st.sel]=e.target.value;detail()}});
