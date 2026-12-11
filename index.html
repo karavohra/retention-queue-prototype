@@ -211,7 +211,7 @@ function main(){
   const status=st.done[b.id]?'<div class="state">Approved and logged. One offer per borrower, so this offer is final. Follow-up due in 2 days.</div>':st.skipped[b.id]?`<div class="state">Skipped: ${esc(st.skipped[b.id])}. Logged for next week’s ranking.</div>`:'';
   $('#main').innerHTML=`
    <h1>${esc(b.name)}</h1><div class="sub">Loan ending ${String(b.bal/1000).padStart(4,'0').slice(-4)} · ${money(b.bal)} at ${pct(b.rate)} · ${b.term} years left</div>
-   <div class="lk">${Math.round(b.p*100)}% likely to leave (risk score)</div>
+   <div class="lk">${Math.round(b.p*100)}% likely to leave (likelihood of leaving, from bank records)</div>
    <section><h2>Why flagged</h2>
     ${b.sig.map(s=>`<div class="row"><span class="k">${esc(s[0])}</span><span>${esc(s[1])}</span><span class="t">${esc(s[2])}</span></div>`).join('')}
     <p class="reason"><b>Likely reason: ${esc(b.reason)}.</b> ${esc(b.summary)}</p></section>
@@ -231,7 +231,7 @@ function main(){
     <div class="act"><button class="btn pri" id="send" ${locked?'disabled':''}>${cur.type==='letgo'?'Approve: let go':'Approve and send'}</button>
      <select id="why" aria-label="Reason for skipping"><option value="">Reason for skipping</option><option>Already spoke with borrower</option><option>Not a fit for any offer</option><option>Flag looks wrong</option></select>
      <button class="btn" id="skip">Skip</button></div>${status}</section>`;
-  const checks=[['Contact','Opted in to contact','Passed'],['Eligibility','From risk score and loan records: payments on time, within loan-to-value policy','Passed'],['Fair lending','Same menu and rules for every borrower with this profile','Passed'],['Price source','Rate sheet, market rates and verified quotes only','Passed'],['One offer','One offer per borrower',st.done[b.id]?'Sent':'None sent'],['Data','Read in place; no data leaves the bank','Passed']];
+  const checks=[['Contact','Opted in to contact','Passed'],['Eligibility','From likelihood of leaving and loan records: payments on time, within loan-to-value policy','Passed'],['Fair lending','Same menu and rules for every borrower with this profile','Passed'],['Price source','Rate sheet, market rates and verified quotes only','Passed'],['One offer','One offer per borrower',st.done[b.id]?'Sent':'None sent'],['Data','Read in place; no data leaves the bank','Passed']];
   const trail=[['06:02','Signals read from account, online, call and branch records'],['06:02','Risk score: '+Math.round(b.p*100)+'% likely to leave'],['06:03','Offer priced from rate sheet, market rates and verified quotes'],['06:03','Message drafted for approval']];
   if(st.done[b.id]) trail.push(['Now','Approved by J. Rivera: '+cur.t]); else if(st.skipped[b.id]) trail.push(['Now','Skipped by J. Rivera: '+st.skipped[b.id]]); else trail.push(['','Awaiting loan officer approval']);
   $('#aside').innerHTML=`<h2>Checks before contact</h2>

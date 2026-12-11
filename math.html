@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage retention proposal: the math behind every figure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:#0d0d0d;background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+header{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #0d0d0d;padding-bottom:12px}
+header b{font-weight:600}
+h1{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.02em;margin:28px 0 8px}
+.intro{font-size:15px;margin-bottom:24px}
+section{border-top:1px solid #0d0d0d;padding:18px 0 20px;scroll-margin-top:12px}
+section:target{background:#ffc2d6;margin:0 -16px;padding:18px 16px 20px}
+.fig{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.fig h2{font-size:17px;font-weight:600}
+.fig .n{font-size:22px;font-weight:600;white-space:nowrap}
+.where{font-size:13px;margin-top:2px}
+.calc{font-variant-numeric:tabular-nums;font-size:15px;margin-top:10px}
+.calc div{padding:2px 0}
+.why{font-size:14px;margin-top:8px}
+.no{display:inline-block;min-width:22px;font-weight:600}
+a{color:#0d0d0d}
+footer{border-top:1px solid #0d0d0d;margin-top:8px;padding-top:14px;font-size:13px}
+</style></head><body><div class="wrap">
+<header><b>DeployCo</b><span>Mortgage retention proposal · The math behind every figure</span></header>
+<h1>The math behind every figure</h1>
+<p class="intro">Each numbered figure in the proposal links here. Every number below comes from the case facts or a stated assumption, with each step shown so it can be checked by hand. All assumptions are replaced with bank data in week 1.</p>
+
+<section id="churn"><div class="fig"><h2><span class="no">1</span>Loans refinancing elsewhere each year</h2><span class="n">$600M</span></div><p class="where">Slide 1, the problem</p>
+<div class="calc"><div>$30B portfolio × 2% lost to refinancing a year = $600M</div><div>$600M ÷ $300K average loan = ~2,000 borrowers a year</div></div>
+<p class="why">Case facts: $30B book, 2% churn a year. Assumes the 2% applies evenly across loan sizes and a $300K average loan.</p></section>
+
+<section id="kept"><div class="fig"><h2><span class="no">2</span>Loans kept each year, from month 9</h2><span class="n">$60M</span></div><p class="where">Slide 2, headline and top row</p>
+<div class="calc"><div>1 in 10 of ~2,000 borrowers = ~200 borrowers kept a year</div><div>200 × $300K = $60M</div></div>
+<p class="why">Assumes 1 in 10 borrowers who would have left are kept, if the 12-week test proves out. For scale, US banks keep about 10% of their refinancing borrowers today and non-banks about 35% (ICE Mortgage Monitor, November 2026), so 1 in 10 extra is a modest target.</p></section>
+
+<section id="wk12"><div class="fig"><h2><span class="no">3</span>Loans kept by week 12</h2><span class="n">$4.5M</span></div><p class="where">Slide 2, top row</p>
+<div class="calc"><div>~2,000 leavers a year ÷ 52 weeks = ~38 payoff requests a week</div><div>38 a week × 8 weeks (save desk live weeks 4 to 12) = ~300 requests</div><div>300 × 5% saved = ~15 borrowers</div><div>15 × $300K = $4.5M</div></div>
+<p class="why">Assumes 5% of payoff requests are saved, set low on purpose. The payoff save desk goes live in week 4 either way, because a payoff request means the borrower has already asked to leave.</p></section>
+
+<section id="margin"><div class="fig"><h2><span class="no">4</span>Interest margin, year 1</h2><span class="n">+$0.45M</span></div><p class="where">Slide 2, how the first year adds up</p>
+<div class="calc"><div>Kept balance builds from $0 to $60M over the year, so the average is about half: ~$30M</div><div>$30M × 1.5% margin = $0.45M</div></div>
+<p class="why">Assumes a 1.5% net interest margin on kept loans.</p></section>
+
+<section id="acq"><div class="fig"><h2><span class="no">5</span>Acquisition cost avoided, year 1</h2><span class="n">+$1.20M</span></div><p class="where">Slide 2, how the first year adds up</p>
+<div class="calc"><div>$50M acquisition budget ÷ ~$2.5B of new loans a year = ~2% to win a new loan</div><div>$60M kept × 2% = $1.20M</div></div>
+<p class="why">Each kept loan is one fewer to replace. The $50M budget is a case fact; ~$2.5B of new loans a year is an assumption.</p></section>
+
+<section id="offers"><div class="fig"><h2><span class="no">6</span>Cost of retention offers, year 1</h2><span class="n">−$0.45M</span></div><p class="where">Slide 2, how the first year adds up</p>
+<div class="calc"><div>$60M kept × 0.75% = $0.45M</div></div>
+<p class="why">0.75% is the total cost of all offers made, divided by the balance kept. That includes offers to borrowers who would have stayed anyway and offers that did not save anyone, so the cost of false alarms is already counted here. It is not a flat discount: offers come from a fixed menu, and any rate cut is capped at the gap to a verified competitor rate.</p></section>
+
+<section id="run"><div class="fig"><h2><span class="no">7</span>Running cost, a year</h2><span class="n">−$0.40M</span></div><p class="where">Slide 2 and Slide 3</p>
+<div class="calc"><div>$0.4M a year, run by the bank's own team from month 6</div></div>
+<p class="why">Assumption for staff time and systems. AI usage is covered by the bank's existing OpenAI agreement.</p></section>
+
+<section id="net"><div class="fig"><h2><span class="no">8</span>Net profit, first year live</h2><span class="n">$0.80M</span></div><p class="where">Slide 2, top row and table</p>
+<div class="calc"><div>+$0.45M margin + $1.20M acquisition cost avoided − $0.45M offers − $0.40M running = $0.80M</div></div>
+<p class="why">Sensitivity: keeping 1 in 20 halves every line except running cost: $0.225M + $0.60M − $0.225M − $0.40M = ~$0.2M. Keeping 1 in 5 doubles them: $0.90M + $2.40M − $0.90M − $0.40M = $2.0M.</p></section>
+
+<section id="y2"><div class="fig"><h2><span class="no">9</span>Net profit, year 2</h2><span class="n">~$1.6M</span></div><p class="where">Slide 2, top row</p>
+<div class="calc"><div>Year 1's $60M, less ~1/7 repaid in the year = ~$51M still on the book</div><div>Plus ~$30M average from new loans kept in year 2 = ~$80M average balance</div><div>$80M × 1.5% = $1.20M margin</div><div>$1.20M + $1.20M acquisition cost avoided − $0.45M offers − $0.40M running = ~$1.6M</div></div>
+<p class="why">Assumes about 1 in 7 kept loans are repaid each year, roughly a 7-year average life.</p></section>
+
+<section id="payback"><div class="fig"><h2><span class="no">10</span>Payback</h2><span class="n">~2 years</span></div><p class="where">Slide 2, top row</p>
+<div class="calc"><div>DeployCo fees: $240K + $1.56M = $1.8M</div><div>Year 1 live returns $0.80M, leaving $1.0M</div><div>Year 2 returns ~$1.6M a year: $1.0M ÷ $1.6M × 12 = ~7.5 months</div><div>Paid back ~1.6 years after going live in month 9, ~2.4 years from kickoff</div></div>
+<p class="why">"~2 years" on the slide sits between those two readings. Running costs are already inside the net figures.</p></section>
+
+<section id="perborrower"><div class="fig"><h2><span class="no">11</span>Cost per borrower kept vs winning a new one</h2><span class="n">~$4,250 vs ~$6,000</span></div><p class="where">Slide 2, top row</p>
+<div class="calc"><div>($0.40M running + $0.45M offers) ÷ 200 borrowers = ~$4,250 per borrower kept</div><div>2% × $300K average loan = ~$6,000 to win a new borrower</div></div>
+<p class="why">The ~$6,000 also sets the offer budget: a kept loan is worth its margin plus the ~$6,000 not spent replacing it. No offer may cost more than that; past it, letting the borrower go is the right call.</p></section>
+
+<section id="mvp"><div class="fig"><h2><span class="no">12</span>12-week pilot (MVP) fee</h2><span class="n">$240K</span></div><p class="where">Slide 3</p>
+<div class="calc"><div>2 engineers × 12 weeks × $20K per engineer-week = $480K</div><div>DeployCo covers 50%: $480K − $240K = $240K</div></div>
+<p class="why">$20K per engineer-week, all in, is an assumption. DeployCo covers half because the build is funded only once the pilot proves value. If the pilot fails at the week 12 gate, the bank's total cost is this $240K.</p></section>
+
+<section id="build"><div class="fig"><h2><span class="no">13</span>6-month build fee</h2><span class="n">$1.56M</span></div><p class="where">Slide 3</p>
+<div class="calc"><div>3 engineers × 26 weeks × $20K = $1.56M</div><div>Paid monthly: $1.56M ÷ 6 = $260K a month</div><div>Optional instead: $1.2M + $1,500 per extra borrower kept vs the uncontacted half; equals $1.56M at 240 extra borrowers ($360K ÷ $1,500)</div></div></section>
+
+<section id="total"><div class="fig"><h2><span class="no">14</span>Total fees</h2><span class="n">$1.8M</span></div><p class="where">Slide 3</p>
+<div class="calc"><div>$240K pilot + $1.56M build = $1.8M</div></div></section>
+
+<section id="budget"><div class="fig"><h2><span class="no">15</span>Fees as a share of the acquisition budget</h2><span class="n">3.6%</span></div><p class="where">Slide 3</p>
+<div class="calc"><div>$1.8M ÷ $50M a year acquisition budget = 3.6%</div><div>$1.8M ÷ ~$6,000 per new borrower = ~300 new borrowers' worth of acquisition spend</div></div></section>
+
+<footer>Source: <a href="https://www.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Mortgage Monitor, November 2026</a> (retention by lender type). All other figures are case facts or stated assumptions, replaced with bank data in week 1. <a href="./">Working prototype</a></footer>
+</div></body></html>
