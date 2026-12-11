@@ -1,198 +1,295 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Retention queue prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Mortgage Retention Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, shipped banking work tool; IDEA: a loan officer's morning worklist
-   PICTURE: the working queue + borrower panel is the picture; COLOUR: white panels on warm grey, lime/lavender/pink status chips
-   TYPE: Inter, four sizes; LAYOUT: top bar, stats row, queue left, detail right; stacks under 860px */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#141513);--panel:light-dark(#ffffff,#1d1f1c);--ink:light-dark(#111,#ecece8);--mute:light-dark(#6b6b66,#a3a39c);--line:light-dark(#e6e6e1,#2e302c);--lime:light-dark(#e4f7a8,#3b4a1a);--lav:light-dark(#e3e0ff,#33304f);--pink:light-dark(#ffdce8,#4d2533);--blue:light-dark(#d6ebff,#1f3650);--sel:light-dark(#f7fbe8,#232a18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#fff;--side:#f7f7f5;--ink:#1a1a1a;--mute:#6a6a66;--line:#e4e4e0;--acc:#0b5a48;--accbg:#eef5f2;--neg:#a3321f;--negbg:#fbefec}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
 button,select,textarea,input{font:inherit;color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-
-<style>
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(3vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:10px;height:10px;border-radius:50%;background:var(--ink)}
-.who{color:var(--mute);font-size:13px}
-.note{font-size:13px;color:var(--mute);padding:8px max(3vw,16px)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 max(3vw,16px) 12px}
-.st{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.st b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em}.st span{font-size:13px;color:var(--mute)}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<header class="top"><div class="brand"><span class="dot"></span>Mortgage Retention Desk</div><div class="who">Loan officer workspace · Pilot: Northeast · Signed in as J. Rivera · All actions logged</div></header>
-<p class="note">Prototype with fictional borrowers and data. Nothing is sent to anyone.</p>
-<section class="stats" id="stats"></section>
-
-<style>
-.wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;padding:0 max(3vw,16px) 28px}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.q,.d{background:var(--panel);border:1px solid var(--line);border-radius:16px}
-.qh{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}
-.qh input{flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;font-size:16px}
-.chip{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:0 14px;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.list{list-style:none;margin:0;padding:6px}
-.item{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:12px;cursor:pointer;margin-bottom:2px}
-.item:hover{background:var(--bg)}.item[aria-current=true]{background:var(--sel);outline:1px solid var(--line)}
-.r1{display:flex;justify-content:space-between;gap:8px;align-items:center}.nm{font-weight:600}
+h1,h2,p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top b{font-size:15px;font-weight:600}.top span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 28px;padding:10px 24px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar b{color:var(--ink);font-weight:600;margin-right:4px}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+/* queue */
+.q{background:var(--side);border-right:1px solid var(--line)}
+@media(max-width:900px){.q{border-right:0;border-bottom:1px solid var(--line)}}
+.qh{padding:14px 16px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.qh input{height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:#fff;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{height:34px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.list{list-style:none;margin:0;padding:0}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px;cursor:pointer}
+.item:hover{background:#efefec}.item[aria-current=true]{background:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.nm{font-weight:600}
 .r2{font-size:13px;color:var(--mute);margin-top:2px}
-.tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
-.vh{background:var(--pink)}.hi{background:var(--lav)}.md{background:var(--blue)}.done{background:var(--lime)}.skip{background:var(--line)}
-.empty{padding:24px;color:var(--mute);text-align:center}
-:focus-visible{outline:2px solid #6b8f1e;outline-offset:2px}
-</style>
+.lvl{font-size:12px;font-weight:600;white-space:nowrap}.lvl.strong{color:var(--acc)}.lvl.early{color:var(--mute)}.lvl.done{color:var(--ink)}
+.empty{padding:20px 16px;color:var(--mute)}
+/* detail */
+.d{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+@media(max-width:1180px){.d{grid-template-columns:minmax(0,1fr)}}
+.main{padding:20px 28px 32px}
+.aside{border-left:1px solid var(--line);padding:20px 20px 32px;font-size:13px}
+@media(max-width:1180px){.aside{border-left:0;border-top:1px solid var(--line);padding:20px 28px 32px}}
+@media(max-width:600px){.main,.aside{padding-left:16px;padding-right:16px}}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.dh h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mute);margin-top:2px}
+.dh{display:block}.lk{margin-top:8px}.lk b{font-size:14px;font-weight:600;color:var(--acc)}.lk b.early{color:var(--ink)}.lk span{font-size:12px;color:var(--mute);margin-left:8px}
+@media(max-width:600px){.lk span{display:block;margin-left:0}.row,.aside .row{grid-template-columns:72px minmax(0,1fr)}.row .t{grid-column:2;text-align:left;white-space:normal}}
+section{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+h2{font-size:13px;font-weight:600;margin-bottom:8px}
+.row{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .k{color:var(--mute);font-size:12px}.row .t{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
+.aside .row{grid-template-columns:70px minmax(0,1fr) auto}
+.pass{color:var(--acc)!important;font-weight:600}.fail{color:var(--neg)!important;font-weight:600}
+.reason{margin-top:10px}.reason b{font-weight:600}
+.ref{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:700px){.ref{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ref div span{display:block;font-size:12px;color:var(--mute)}.ref div b{font-size:15px;font-weight:600}
+h3{font-size:12px;font-weight:600;color:var(--mute);margin:0 0 2px}.qok{color:var(--acc)}.qno{color:var(--neg)}
+.inc{margin:8px 0 12px}.inc b{font-weight:600}.inc span{color:var(--mute);font-size:13px}
+.rec{padding:10px 12px;border-radius:6px;background:var(--accbg);margin-bottom:12px}
+.rec.neg{background:var(--negbg)}
+.rec b{font-weight:600}
+.opts{border:1px solid var(--line);border-radius:6px}
+.opt{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.opt:first-child{border-top:0}
+.opt input{margin:0;transform:translateY(2px)}
+.opt.off{cursor:not-allowed;color:var(--mute)}
+.opt small{display:block;color:var(--mute);font-size:12px}
+.ev{font-weight:600;white-space:nowrap;text-align:right}.ev.neg{color:var(--neg)}.ev.pos{color:var(--acc)}
+.evbox{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:baseline}
+.evbox .big{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.evbox .lbl{font-size:12px;color:var(--mute)}
+.evbox p{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.evbox{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:290px;border:1px solid var(--line);border-radius:6px;padding:12px;background:#fff;font-size:14px;line-height:1.55;resize:vertical}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{height:38px;border-radius:6px;padding:0 16px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.act select{height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff}
+.state{margin-top:10px;font-size:13px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body>
+<header class="top"><b>Mortgage Retention Desk</b><span>Northeast pilot · J. Rivera, Mortgage Loan Officer · Prototype with fictional borrowers; nothing is sent</span></header>
+<div class="bar" id="bar"></div>
 <main class="wrap">
-<section class="q" aria-label="Flagged borrowers">
+<nav class="q" aria-label="Flagged borrowers">
   <div class="qh"><input id="search" type="search" placeholder="Search borrowers" aria-label="Search borrowers">
-    <button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="payoff" aria-pressed="false">Payoff requested</button><button class="chip" data-f="open" aria-pressed="false">To do</button></div>
+    <div class="seg"><button data-f="all" aria-pressed="true">All</button><button data-f="strong" aria-pressed="false">Strong</button><button data-f="open" aria-pressed="false">To review</button></div></div>
   <ul class="list" id="list"></ul>
-</section>
-
-<style>
-.d{padding:20px 22px}
-.dh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-.dh h1{font-size:24px;line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em}
-.sub{color:var(--mute);font-size:14px;margin-top:4px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
-.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.lb{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
-.sig{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.sig:first-of-type{border-top:0}.ok{color:#4a7a12;font-weight:600}.src{font-size:12px;font-weight:600;color:var(--mute)}.dt{font-size:12px;color:var(--mute);white-space:nowrap}
-.why{background:var(--lav);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
-.offer{display:grid;gap:6px}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
-.opt input{margin-top:4px;width:18px;height:18px}
-.opt b{font-weight:600}.opt small{display:block;color:var(--mute);font-size:13px}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.n{background:var(--bg);border-radius:10px;padding:8px 10px}.n b{display:block;font-size:17px;white-space:nowrap}.n span{font-size:12px;color:var(--mute)}
-.fl{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;background:var(--lime);border-radius:10px;padding:8px 12px}
-textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:12px;padding:12px;background:transparent;font-size:16px;resize:vertical}
-.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.btn{min-height:44px;border-radius:12px;padding:0 18px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
-.btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.act select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:transparent;font-size:16px}
-.state{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:12px;font-size:14px;transition:.25s;max-width:90vw;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-</style>
-<section class="d" id="detail" aria-live="polite"></section>
+</nav>
+<div class="d" id="detail" aria-live="polite"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-const MKT=6.2;
+// Today's pricing (fictional). Rate sheet = what any new borrower is offered today.
+const MKT=6.20, SHEET=6.125, GAP=0.5, NIM=0.015, YRS=5, ACQ=6000;
 const B=[
- {id:'dw',name:'Dana Whitfield',bal:410000,rate:7.10,yrs:27,risk:'vh',score:91,payoff:false,reason:'Lower rate elsewhere',
-  sig:[['Calls','Said on a call they saw 6.2% online','Dec 4'],['Online','Visited the payoff page twice','Dec 8'],['Account','Tax and insurance payment up $180 a month','Nov 15']],
-  summary:'Rate shopping after a payment increase. Satisfied with service; price is the issue.',
-  offers:[{t:'Match at 6.20%, closing costs waived',r:6.2,cost:4100,on:true},{t:'6.375% with no closing costs',r:6.375,cost:0}]},
- {id:'mo',name:'Marcus Ortega',bal:285000,rate:6.95,yrs:26,risk:'vh',score:97,payoff:true,reason:'Lower rate elsewhere',
-  sig:[['Calls','Requested a payoff quote','Dec 9'],['Online','Downloaded last 2 years of statements','Dec 7']],
-  summary:'Payoff requested: likely already in another lender\'s process. Save desk case, respond within 24 hours.',
-  offers:[{t:'6.25% with a $1,500 lender credit',r:6.25,cost:1500,on:true},{t:'Match at 6.20%, closing costs waived',r:6.2,cost:2850}]},
- {id:'pr',name:'Priya Raman',bal:520000,rate:6.40,yrs:24,risk:'hi',score:78,payoff:false,reason:'Needs cash',
-  sig:[['Branch','Income verification requested for another lender','Dec 7'],['Calls','Mentioned a kitchen renovation','Nov 29'],['Account','Home equity now about 48%','Dec 1']],
-  summary:'Wants cash for a renovation, not a lower rate. A rate match will not keep her.',
-  offers:[{t:'Home equity line, keeps her 6.40% mortgage',r:6.4,cost:500,on:true,heloc:true},{t:'Cash-out refinance at 6.45%',r:6.45,cost:3000}]},
- {id:'kd',name:'Kevin Doyle',bal:460000,rate:7.55,yrs:28,risk:'vh',score:94,payoff:false,reason:'Lower rate elsewhere',
+ {id:'mo',name:'Marcus Ortega',bal:285000,rate:6.95,term:26,credit:752,avm:470000,st:'NJ',lender:{n:'Harborline Mortgage',how:'verification-of-mortgage request, Dec 8',pub:6.125},beh:[['Payoff request',40],['Lender identified',15]],tier:'strong',reason:'Lower rate elsewhere',
+  quote:{r:6.125,ok:true,src:'Loan Estimate from Harborline Mortgage, NMLS #2048817, dated 12/09, locked'},
+  sig:[['Account','Payoff quote requested','Dec 9'],['Calls','Asked if we could match a 6.125% quote','Dec 9'],['Online','Downloaded 2 years of statements','Dec 7']],
+  summary:'Already in another lender’s process. Respond within 24 hours.',
+  opts:['match','call']},
+ {id:'kd',name:'Kevin Doyle',bal:460000,rate:7.55,term:28,credit:731,avm:610000,st:'NY',lender:{n:'Summit Federal',how:'verification-of-mortgage request, Dec 8',pub:6.25},beh:[['Another lender verifying the loan',35],['Refinance calculator',10]],tier:'strong',reason:'Lower rate elsewhere',
+  quote:null,
   sig:[['Account','Another lender asked to verify this loan','Dec 8'],['Online','Used the refinance calculator','Dec 5']],
-  summary:'Another lender is already underwriting. Highest rate in the queue, so the best savings to offer.',
-  offers:[{t:'Match at 6.20%, closing costs waived',r:6.2,cost:4600,on:true},{t:'6.375% with no closing costs',r:6.375,cost:0}]},
- {id:'tb',name:'Tom and Lisa Becker',bal:340000,rate:7.30,yrs:27,risk:'hi',score:74,payoff:false,reason:'Lower rate elsewhere (likely)',
+  lastOffer:'Retention offer made Jul 14 (5 months ago)',
+  summary:'Another lender is underwriting. He took a retention offer 5 months ago, so no new rate offer: call and find out what changed.',
+  opts:['sheet','call']},
+ {id:'pr',name:'Priya Raman',bal:520000,rate:6.40,term:24,credit:781,avm:1080000,st:'CT',lender:{n:'Ridgeway Bank',how:'appraisal fee paid from her checking, Dec 5',ca:true},beh:[['Income verification for another lender',40],['Cash need mentioned',25]],tier:'strong',reason:'Needs cash for a renovation',
+  quote:null,
+  sig:[['Branch','Income verification requested for another lender','Dec 7'],['Calls','Mentioned a kitchen renovation','Nov 29'],['Account','Home equity about 48%','Dec 1']],
+  summary:'Wants cash, not a lower rate. Her 6.40% is below market, so a home equity line keeps it.',
+  opts:['heloc','call']},
+ {id:'dw',name:'Dana Whitfield',bal:410000,rate:7.10,term:27,credit:744,avm:545000,st:'NJ',lender:null,beh:[['Named a rate on a call',15],['Payoff page visits',15]],tier:'strong',reason:'Lower rate elsewhere',
+  quote:{r:6.20,ok:false,src:'Named on call, Dec 4; no Loan Estimate yet'},
+  sig:[['Calls','Said she saw 6.2% online','Dec 4'],['Online','Visited the payoff page twice','Dec 8'],['Account','Escrow payment up $180 a month','Nov 15']],
+  summary:'Rate shopping after a payment increase. Happy with service; price is the issue. Ask for the Loan Estimate before matching.',
+  opts:['match','call']},
+ {id:'sp',name:'Sam Patel',bal:230000,rate:6.70,term:25,credit:768,avm:330000,st:'PA',lender:{n:'Crestview Lending',how:'credit inquiry, Dec 6',pub:5.75,pts:'with 2 points'},beh:[['Payoff request',40],['Shared a Loan Estimate',30]],tier:'strong',reason:'Lower rate elsewhere',
+  quote:{r:5.75,ok:true,src:'Loan Estimate from Crestview Lending, NMLS #1736520, dated 12/10, locked; includes 2 points (~$4,600)'},
+  sig:[['Calls','Shared a 5.75% Loan Estimate','Dec 10'],['Account','Payoff quote requested','Dec 10']],
+  summary:'Verified quote, but below our rate sheet because it is bought down with points. Compare total cost instead of matching.',
+  opts:['match','explain']},
+ {id:'tb',name:'Tom and Lisa Becker',bal:340000,rate:7.30,term:27,credit:712,avm:440000,st:'NJ',lender:null,beh:[['Paycheck deposit moved',5]],tier:'early',reason:'Unclear; banking moving elsewhere',
+  quote:null,
   sig:[['Account','Paycheck deposit moved to another bank','Nov 22'],['Online','Downloaded 3 statements','Dec 2']],
-  summary:'Relationship moving away. No call yet, so reason is inferred, not stated.',
-  offers:[{t:'Match at 6.20%, closing costs waived',r:6.2,cost:3400,on:true},{t:'Rate review call first',r:7.3,cost:0,call:true}]},
- {id:'gl',name:'Grace Liu',bal:198000,rate:6.80,yrs:22,risk:'md',score:61,payoff:false,reason:'Moving',
+  summary:'No rate shopping seen. Most likely to stay, so a rate cut would mostly be given away.',
+  opts:['sheet','call']},
+ {id:'gl',name:'Grace Liu',bal:198000,rate:6.80,term:22,credit:725,avm:390000,st:'NJ',lender:null,beh:[['Relocation mentioned',50]],tier:'early',reason:'Moving for a new job',
+  quote:null,
   sig:[['Calls','Mentioned relocating for a new job','Dec 3']],
-  summary:'Selling, not refinancing. Keep the relationship with a loan for the next home.',
-  offers:[{t:'Pre-approval for her next home purchase',r:MKT,cost:0,on:true,move:true}]},
- {id:'as',name:'Ana Souza',bal:255000,rate:6.60,yrs:25,risk:'md',score:55,payoff:false,reason:'Early interest',
-  sig:[['Online','Visited refinance rates page 3 times','Dec 6']],
-  summary:'Early browsing only. A light check-in is enough.',
-  offers:[{t:'Rate review call',r:6.6,cost:0,on:true,call:true}]}
+  summary:'Selling, not refinancing. A rate offer won’t keep this loan; a loan on the next home can keep the customer.',
+  opts:['move']},
+ {id:'as',name:'Ana Souza',bal:255000,rate:6.60,term:25,credit:738,avm:400000,st:'NY',lender:null,beh:[['Browsing refinance rates',10]],tier:'early',reason:'Early interest',
+  quote:null,
+  sig:[['Online','Visited the refinance rates page 3 times','Dec 6']],
+  summary:'Browsing only. Her rate is close to market; set an alert instead of an offer.',
+  opts:['watch','call']}
 ];
-const st={sel:'dw',f:'all',q:'',done:{},skipped:{}};
+const st={sel:'mo',f:'all',q:'',pick:{},done:{},skipped:{}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const money=v=>(v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const k=v=>(v<0?'−':'+')+'$'+(Math.abs(v)/1000).toFixed(1)+'K';
+const pct=r=>r.toFixed(r*1000%10?3:2)+'%';
 const pmt=(bal,r,yrs)=>{const i=r/1200,n=yrs*12;return bal*i/(1-Math.pow(1+i,-n))};
-const RISK={vh:'Very high',hi:'High',md:'Medium'};
-const keepVal=b=>b.bal*0.09;
-const CHECKS=[['Contact','Customer has opted in to marketing contact'],['Eligibility','24 of 24 payments on time; within loan-to-value policy'],['Fair lending','Offer drawn from the menu every borrower with this profile receives'],['Data','Read in place; no customer data leaves the bank']];
-function trail(b){const t=[['Agent','Signals gathered from account, online, call and branch data','06:02'],['Agent','Likely reason identified: '+b.reason.toLowerCase(),'06:02'],['Agent','Offer checked against menu v3.2','06:03'],['Agent','Message drafted for review','06:03']];
- if(st.done[b.id]) t.push(['J. Rivera','Offer approved and sent','Now']); else if(st.skipped[b.id]) t.push(['J. Rivera','Skipped: '+st.skipped[b.id],'Now']); else t.push(['Pending','Awaiting loan officer approval','–']); return t}
+const fees=b=>Math.round(b.bal*0.0075/50)*50;
+// Market rate for this borrower's pricing profile (fictional daily index of locked rates)
+const band=c=>c>=740?['740+',0]:c>=720?['720 to 739',.10]:c>=700?['700 to 719',.20]:['680 to 699',.35];
+function price(b){
+  const ltv=b.bal/b.avm, [bn,ba]=band(b.credit), hi=ltv>=.8;
+  const mk=+(6.15+ba+(hi?.15:0)).toFixed(3);
+  const pub=b.lender&&b.lender.pub&&!b.lender.pts?b.lender.pub:null;
+  const best=pub!==null?Math.min(mk,pub):mk;
+  return {ltv,bn,hi,mk,best,inc:b.rate-best};
+}
+const sheet=b=>{const [,ba]=band(b.credit);return +(SHEET+ba+(b.bal/b.avm>=.8?.15:0)).toFixed(3)};
+const incPts=i=>i>=1?35:i>=.75?30:i>=.5?20:i>=.25?5:0;
+for(const b of B){const pr=price(b);b.inc=pr.inc;b.p=Math.min(95,incPts(pr.inc)+b.beh.reduce((a,x)=>a+x[1],0))/100}
 
-function stats(){
-  const sent=Object.keys(st.done).length,skip=Object.keys(st.skipped).length;
-  const kept=Object.keys(st.done).reduce((a,k)=>a+B.find(b=>b.id===k).bal,0);
-  $('#stats').innerHTML=[[B.length,'Flagged this week'],[sent,'Offers sent'],[B.length-sent-skip,'Still to review'],[money(kept),'Loans with an offer out']]
-   .map(([v,l])=>`<div class="st"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+function block(b,r){
+  if(b.lastOffer) return 'Blocked: '+b.lastOffer;
+  if(b.rate-r<GAP) return 'Blocked: rate gap under '+GAP+' points';
+  return '';
+}
+function opt(b,type){
+  const f=fees(b);
+  if(type==='match'){
+    const q=b.quote;
+    if(!q.ok) return {type,rate:true,off:true,t:'Match '+pct(q.r),d:'Quote not verified: ask for the Loan Estimate before matching'};
+    if(q.r<sheet(b)) return {type,rate:true,off:true,t:'Match '+pct(q.r),d:'Below our rate sheet ('+pct(sheet(b))+'): don’t match'};
+    const bl=block(b,q.r); if(bl) return {type,rate:true,off:true,t:'Match '+pct(q.r),d:bl};
+    return {type,rate:true,r:q.r,fee:f,t:'Match '+pct(q.r)+', closing costs waived',d:'New payment '+money(pmt(b.bal,q.r,b.term))+' a month'};}
+  if(type==='sheet'){const bl=block(b,sheet(b));
+    if(bl) return {type,rate:true,off:true,t:'Rate sheet '+pct(sheet(b)),d:bl};
+    return {type,rate:true,r:sheet(b),fee:f,t:'Rate sheet '+pct(sheet(b))+', closing costs waived',d:'New payment '+money(pmt(b.bal,sheet(b),b.term))+' a month'};}
+  if(type==='heloc') return {type,heloc:true,rate:true,r:b.rate,fee:500,t:'Home equity line, keeps her '+pct(b.rate)+' mortgage',d:'Mortgage payment unchanged; $500 fee waived'};
+  if(type==='call') return {type,t:'Service call, no rate offer',d:b.quote&&!b.quote.ok?'Ask for the Loan Estimate; match only once verified':'Ask what they need; offer nothing until you know'};
+  if(type==='explain') return {type,t:'Compare total cost with their quote',d:'5.75% with 2 points vs our '+pct(sheet(b))+' with none, over the years they expect to stay'};
+  if(type==='watch') return {type,t:'Rate alert',d:'We tell her if rates fall enough for a refinance to pay off'};
+  if(type==='move') return {type,t:'Pre-approval for her next home',d:'Keeps the customer after the sale'};
+}
+// Expected value of a rate offer, over ~5 years
+function ev(b,o){
+  if(!o.rate||o.off) return null;
+  const keep=NIM*b.bal*YRS+ACQ-o.fee;                       // if they would have left
+  const lost=(b.rate-o.r)/100*b.bal*YRS+o.fee;              // if they would have stayed
+  return {keep,lost,v:b.p*keep-(1-b.p)*lost};
+}
+function best(b){
+  const os=b.opts.map(t=>opt(b,t));
+  const rateOk=os.filter(o=>{const e=ev(b,o);return e&&e.v>0&&b.tier==='strong'});
+  return rateOk.length?b.opts[os.indexOf(rateOk[0])]:b.opts[os.findIndex(o=>!o.rate)];
+}
+function chosen(b){return opt(b,st.pick[b.id]||best(b))}
+
+function checks(b,o){
+  const rc=o.rate&&!o.heloc&&!o.off;
+  return [['Contact','Opted in to contact','Passed'],['Eligibility','24 of 24 payments on time; within loan-to-value policy','Passed'],['Fair lending','Same offer rules as every borrower with this profile','Passed'],['Data','Read in place; no data leaves the bank','Passed'],
+   ['Rate floor','Offer not below today’s rate sheet ('+pct(sheet(b))+')',rc?(o.r>=sheet(b)?'Passed':'Failed'):'n/a'],
+   ['Last offer',b.lastOffer||'None in the past 12 months',b.lastOffer?'Failed':'Passed'],
+   ['Rate gap','At least '+GAP+' points below current rate',rc?(b.rate-o.r>=GAP?'Passed':'Failed'):'n/a']];
+}
+function trail(b,o){const t=[['06:02','System','Signals gathered from account, online, call and branch records'],['06:02','System','Likelihood of leaving: '+Math.round(b.p*100)+'%'],['06:03','System','Offer checked against rate sheet, quote and offer history'],['06:03','System','Message drafted for review']];
+  if(st.done[b.id]) t.push(['Now','J. Rivera','Approved: '+o.t]); else if(st.skipped[b.id]) t.push(['Now','J. Rivera','Skipped: '+st.skipped[b.id]]); else t.push(['','Pending','Awaiting approval']); return t}
+
+function bar(){
+  const ids=Object.keys(st.done);
+  const tot=ids.reduce((a,id)=>{const b=B.find(x=>x.id===id),e=ev(b,chosen(b));return a+(e?e.v:0)},0);
+  $('#bar').innerHTML=`<span><b>${B.length}</b>flagged this week</span><span><b>${ids.length}</b>approved</span><span><b>${B.length-ids.length-Object.keys(st.skipped).length}</b>to review</span><span><b>${money(tot)}</b>expected value of approved offers</span>`;
 }
 function list(){
-  const rows=B.filter(b=>(st.f==='all'||(st.f==='payoff'&&b.payoff)||(st.f==='open'&&!st.done[b.id]&&!st.skipped[b.id]))&&b.name.toLowerCase().includes(st.q))
-   .sort((a,b)=>b.score-a.score);
+  const rows=B.filter(b=>(st.f==='all'||(st.f==='strong'&&b.tier==='strong')||(st.f==='open'&&!st.done[b.id]&&!st.skipped[b.id]))&&b.name.toLowerCase().includes(st.q)).sort((a,b)=>b.p-a.p);
   $('#list').innerHTML=rows.length?rows.map(b=>{
-    const s=st.done[b.id]?'<span class="tag done">Sent</span>':st.skipped[b.id]?'<span class="tag skip">Skipped</span>':`<span class="tag ${b.risk}">${RISK[b.risk]}</span>`;
-    return `<li><button class="item" data-id="${b.id}" aria-current="${b.id===st.sel}"><div class="r1"><span class="nm">${esc(b.name)}</span>${s}</div><div class="r2">${money(b.bal)} at ${b.rate.toFixed(2)}% · ${esc(b.sig[0][1])}</div></button></li>`}).join('')
+    const s=st.done[b.id]?'<span class="lvl done">Approved</span>':st.skipped[b.id]?'<span class="lvl early">Skipped</span>':`<span class="lvl ${b.tier}">${b.tier==='strong'?'Strong':'Early'} · ${Math.round(b.p*100)}%</span>`;
+    return `<li><button class="item" data-id="${b.id}" aria-current="${b.id===st.sel}"><div class="r1"><span class="nm">${esc(b.name)}</span>${s}</div><div class="r2">${money(b.bal)} at ${pct(b.rate)} · ${esc(b.sig[0][1])}</div></button></li>`}).join('')
    :'<li class="empty">No borrowers match</li>';
 }
 function msg(b,o){
   const first=b.name.split(' ')[0];
   const sig='\n\nWarm regards,\nJ. Rivera, Mortgage Loan Officer\n\nAll loans subject to credit approval. Rates and terms may change. Equal Housing Lender.';
-  if(o.move) return `Dear ${first},\n\nCongratulations on your new role. As you plan your move, we would be glad to pre-approve you for your next home, so the team that knows you stays with you. Would a short call this week be helpful?`+sig;
-  if(o.call) return `Dear ${first},\n\nAs a valued customer, you are eligible for a complimentary review of your mortgage. In 15 minutes we can see whether a lower rate would reduce your monthly payment. May I schedule a time that suits you this week?`+sig;
-  if(o.heloc) return `Dear ${first},\n\nThank you for being with us. If you are planning work on your home, a home equity line of credit lets you draw on your home's value while keeping your current ${b.rate.toFixed(2)}% mortgage rate. I would be happy to walk you through your options this week.`+sig;
-  const save=pmt(b.bal,b.rate,b.yrs)-pmt(b.bal,o.r,b.yrs);
-  return `Dear ${first},\n\nThank you for your loyalty. As a valued customer, you are eligible to refinance with us at ${o.r.toFixed(2)}%${o.cost?' with your closing costs covered':''}. That would lower your monthly payment by about ${money(save)}, with no new lender to get to know and a faster close, since we already have your file.\n\nMay I call you tomorrow to secure this rate for you?`+sig;
+  const T={
+   move:`Dear ${first},\n\nCongratulations on your new role. As you plan your move, we would be glad to pre-approve you for your next home. Would a short call this week help?`,
+   call:`Dear ${first},\n\nThank you for being with us. I would like to make sure your mortgage still fits your plans. Do you have 15 minutes this week for a quick call?`,
+   watch:`Dear ${first},\n\nI noticed you have been looking at refinance rates. Rates today are close to your current ${pct(b.rate)}, so refinancing may not save you much yet. I have set an alert and will let you know if that changes.`,
+   explain:`Dear ${first},\n\nThank you for sharing your Loan Estimate. The 5.75% rate includes 2 points, about $4,600 paid upfront. I would be glad to compare the total cost with our options over the years you expect to stay in your home. May I call you tomorrow?`,
+   heloc:`Dear ${first},\n\nIf you are planning work on your home, a home equity line of credit lets you use your home’s value while keeping your current ${pct(b.rate)} mortgage rate. Your usual fee would be waived. May I walk you through it this week?`};
+  if(T[o.type]) return T[o.type]+sig;
+  const save=pmt(b.bal,b.rate,b.term)-pmt(b.bal,o.r,b.term);
+  return `Dear ${first},\n\nThank you for being with us. You are eligible to refinance with us at ${pct(o.r)} with your closing costs covered. That would lower your monthly payment by about ${money(save)}, and since we already have your file, closing is faster.\n\nMay I call you tomorrow to lock this rate?`+sig;
 }
 function detail(){
-  const b=B.find(x=>x.id===st.sel); const o=b.offers.find(x=>x.on)||b.offers[0];
-  const now=pmt(b.bal,b.rate,b.yrs),nw=pmt(b.bal,o.r,b.yrs);
-  const status=st.done[b.id]?`<div class="state" style="background:var(--lime)">Offer sent. Follow-up call due in 2 days. The outcome feeds next week's ranking.</div>`
-   :st.skipped[b.id]?`<div class="state" style="background:var(--line)">Skipped: ${esc(st.skipped[b.id])}. Logged so the ranking learns from it.</div>`:'';
-  $('#detail').innerHTML=`
-  <div class="dh"><div><h1>${esc(b.name)}</h1><div class="sub">Loan ••• ${(b.bal/1000%10000).toFixed(0).padStart(4,"0")} · ${money(b.bal)} at ${b.rate.toFixed(2)}% · today\'s rate ${MKT.toFixed(2)}%</div></div>
-   <span class="tag ${b.risk}" style="font-size:13px;padding:5px 12px">${RISK[b.risk]} risk · ${b.score}/100</span></div>
-  <div class="grid">
-   <div class="box"><div class="lb">Why flagged</div>
-    ${b.sig.map(s=>`<div class="sig"><span class="src">${esc(s[0])}</span><span>${esc(s[1])}</span><span class="dt">${esc(s[2])}</span></div>`).join('')}
-    <div class="why"><b>Likely reason: ${esc(b.reason)}</b><br>${esc(b.summary)}</div></div>
-   <div class="box"><div class="lb">Offer, from the approved offer menu (v3.2)</div><div class="offer">
-    ${b.offers.map((x,i)=>`<label class="opt"><input type="radio" name="o" value="${i}" ${x===o?'checked':''}><span><b>${esc(x.t)}</b><small>${x.move?'Keeps the relationship after the sale':x.call?'No rate change yet':x.heloc?'Mortgage payment unchanged':'New payment '+money(pmt(b.bal,x.r,b.yrs))+' a month'}</small></span></label>`).join('')}</div>
-    <div class="nums"><div class="n"><b>${o.move||o.call||o.heloc?'–':money(now-nw)}</b><span>Saved a month</span></div><div class="n"><b>${money(o.cost)}</b><span>Offer cost to you</span></div><div class="n"><b>${money(keepVal(b))}</b><span>Lifetime value of keeping</span></div></div>
-    <div class="fl">Fair lending check passed: same terms offered to every borrower with this profile</div></div>
+  const b=B.find(x=>x.id===st.sel), cur=chosen(b), rec=best(b);
+  const os=b.opts.map(t=>opt(b,t));
+  const rateOpt=os.find(o=>o.rate), re=rateOpt&&ev(b,rateOpt);
+  let recTxt, neg=false;
+  if(b.lastOffer){recTxt=`<b>No rate offer.</b> ${esc(b.lastOffer)}; one retention offer per 12 months. Call instead.`;neg=true}
+  else if(b.quote&&!b.quote.ok){recTxt=`<b>Quote not verified.</b> Ask for the Loan Estimate before matching; a named rate alone doesn’t qualify.`;neg=true}
+  else if(rateOpt&&rateOpt.off&&b.quote&&b.quote.r<sheet(b)){recTxt=`<b>Don’t match.</b> The verified quote is below our rate sheet of ${pct(sheet(b))}. Compare total cost instead.`;neg=true}
+  else if(rateOpt&&!rateOpt.heloc&&re&&re.v<=0){recTxt=`<b>Don’t offer a rate; call instead.</b> A rate offer here is worth ${money(re.v)}: at ${Math.round(b.p*100)}% likely to leave, most of the rate cut would go to someone who would have stayed.`;neg=true}
+  else if(b.opts[0]==='move'){recTxt=`<b>No rate offer.</b> She is selling, so a rate cut won’t keep this loan. Keep the customer with her next one.`}
+  else if(b.tier==='early'){recTxt=`<b>No rate offer.</b> Early interest only; a rate cut now would mostly go to someone who would have stayed.`}
+  else recTxt=`<b>Recommended: ${esc(opt(b,rec).t)}.</b>`;
+  const e=ev(b,cur);
+  const evHtml=e?`<div class="evbox"><div><div class="big ${e.v<0?'ev neg':''}">${money(e.v)}</div><div class="lbl">Expected value of this offer</div></div>
+    <p>${Math.round(b.p*100)}% likely to leave × ${money(e.keep)} value of keeping them, minus ${100-Math.round(b.p*100)}% × ${money(e.lost)} given up if they would have stayed. Over ${YRS} years: margin ${NIM*100}%, ${money(ACQ)} saved on winning a new borrower, closing costs waived.</p></div>`
+   :`<div class="evbox"><div><div class="big">$0</div><div class="lbl">Rate given up</div></div><p>No rate cut, so nothing is lost if they would have stayed.</p></div>`;
+  const status=st.done[b.id]?'<div class="state">Approved and logged. Follow-up due in 2 days; the outcome feeds next week’s ranking.</div>':st.skipped[b.id]?`<div class="state">Skipped: ${esc(st.skipped[b.id])}. Logged for next week’s ranking.</div>`:'';
+  $('#detail').innerHTML=`<div class="main">
+   <div class="dh"><div><h1>${esc(b.name)}</h1><div class="sub">Loan ending ${String(b.bal/1000).padStart(4,'0').slice(-4)} · ${money(b.bal)} at ${pct(b.rate)} · ${b.term} years left</div></div>
+    <div class="lk"><b class="${b.tier}">${b.tier==='strong'?'Strong':'Early'} · ${Math.round(b.p*100)}% likely to leave</b><span>Refinance incentive +${incPts(b.inc)}${b.beh.map(x=>' \u00b7 '+esc(x[0])+' +'+x[1]).join('')}</span></div></div>
+   <section><h2>Why flagged</h2>
+    ${b.sig.map(s=>`<div class="row"><span class="k">${esc(s[0])}</span><span>${esc(s[1])}</span><span class="t">${esc(s[2])}</span></div>`).join('')}
+    <p class="reason"><b>Likely reason: ${esc(b.reason)}.</b> ${esc(b.summary)}</p></section>
+   <section><h2>Offer</h2>
+    <h3>Best rate available to this borrower today</h3>
+    ${(()=>{const pr=price(b);const L=b.lender;return `
+    <div class="row"><span class="k">Profile</span><span>${b.credit} credit · ${Math.round(pr.ltv*100)}% loan-to-value (${money(b.bal)} ÷ ${money(b.avm)} home value estimate) · conforming · ${b.st}</span><span class="t">your records</span></div>
+    <div class="row"><span class="k">Market</span><span>${pct(pr.mk)} for ${pr.bn} credit, ${pr.hi?'80% or more':'under 80%'} loan-to-value, conforming</span><span class="t">daily locked-rate index</span></div>
+    <div class="row"><span class="k">Lender</span><span>${L?esc(L.n)+', from '+esc(L.how)+(L.pub?'; publishes '+pct(L.pub)+(L.pts?' '+L.pts:'')+' for this profile':''):'Not known yet'}</span><span class="t">${L&&L.ca?'needs compliance approval':L?'your records':''}</span></div>
+    <div class="row"><span class="k">Their quote</span><span class="${b.quote?(b.quote.ok?'qok':'qno'):''}">${b.quote?(b.quote.ok?'Verified: ':'Not verified: ')+esc(b.quote.src):'None; ask for the Loan Estimate before any match'}</span><span class="t">confirms only</span></div>
+    <p class="inc">Refinance incentive: ${pct(b.rate)} − ${pct(pr.best)} = <b>${pr.inc.toFixed(2)} points</b> <span>· our rate sheet for this profile ${pct(sheet(b))}</span></p>`})()}
+    <div class="rec ${neg?'neg':''}">${recTxt}</div>
+    <div class="opts">${os.map((o,i)=>{const x=ev(b,o);return `<label class="opt ${o.off?'off':''}"><input type="radio" name="o" value="${b.opts[i]}" ${o.type===cur.type?'checked':''} ${o.off?'disabled':''}><span>${esc(o.t)}<small>${esc(o.d)}</small></span><span class="ev ${x?(x.v<0?'neg':'pos'):''}">${x?k(x.v):o.off?'Not allowed':'No rate cut'}</span></label>`}).join('')}</div>
+    ${evHtml}</section>
+   <section><h2>Message, drafted for review</h2>
+    <textarea id="msg" aria-label="Message to borrower">${esc(msg(b,cur))}</textarea>
+    <div class="act"><button class="btn pri" id="send">Approve and send</button>
+     <select id="why" aria-label="Reason for skipping"><option value="">Reason for skipping</option><option>Already spoke with borrower</option><option>Not a fit for any offer</option><option>Flag looks wrong</option></select>
+     <button class="btn" id="skip">Skip</button></div>${status}</section>
   </div>
-  <div class="grid">
-   <div class="box"><div class="lb">Pre-contact checks</div>
-    ${CHECKS.map(c=>`<div class="sig"><span class="src">${esc(c[0])}</span><span>${esc(c[1])}</span><span class="dt ok">Passed</span></div>`).join('')}</div>
-   <div class="box"><div class="lb">Audit trail</div>
-    ${trail(b).map(t=>`<div class="sig"><span class="src">${esc(t[0])}</span><span>${esc(t[1])}</span><span class="dt">${esc(t[2])}</span></div>`).join('')}</div>
-  </div>
-  <div class="box" style="margin-top:14px"><div class="lb">Message, drafted for you</div>
-   <textarea id="msg" aria-label="Message to borrower">${esc(msg(b,o))}</textarea>
-   <div class="act"><button class="btn pri" id="send">Approve and send</button>
-    <select id="why" aria-label="Reason for skipping"><option value="">Skip because…</option><option>Already spoke with borrower</option><option>Not a fit for any offer</option><option>Flag looks wrong</option></select>
-    <button class="btn" id="skip">Skip</button></div>${status}</div>`;
+  <aside class="aside">
+   <h2>Checks before contact</h2>
+   ${checks(b,cur).map(c=>`<div class="row"><span class="k">${esc(c[0])}</span><span>${esc(c[1])}</span><span class="t ${c[2]==='Passed'?'pass':c[2]==='Failed'?'fail':''}">${c[2]}</span></div>`).join('')}
+   <section><h2>Audit trail</h2>
+   ${trail(b,cur).map(t=>`<div class="row"><span class="k">${esc(t[0])}</span><span>${esc(t[1])}: ${esc(t[2])}</span><span></span></div>`).join('')}</section>
+   <p class="note">Fictional borrowers and rates. Expected value assumes the borrower takes the offer; the A/B test measures how many actually do.</p>
+  </aside>`;
 }
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
-function render(){stats();list();detail()}
+function render(){bar();list();detail()}
 document.addEventListener('click',e=>{
   const it=e.target.closest('.item'); if(it){st.sel=it.dataset.id;render();return}
-  const ch=e.target.closest('.chip'); if(ch){st.f=ch.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===ch));list();return}
-  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast(`Approved and logged for ${b.name} (prototype: nothing is sent)`);return}
-  if(e.target.id==='skip'){const r=$('#why').value;if(!r){toast('Pick a reason so the ranking can learn');return}const b=B.find(x=>x.id===st.sel);delete st.done[b.id];st.skipped[b.id]=r;render();toast('Skipped and logged');}
+  const ch=e.target.closest('.seg button'); if(ch){st.f=ch.dataset.f;document.querySelectorAll('.seg button').forEach(c=>c.setAttribute('aria-pressed',c===ch));list();return}
+  if(e.target.id==='send'){const b=B.find(x=>x.id===st.sel);delete st.skipped[b.id];st.done[b.id]=1;render();toast('Approved and logged for '+b.name+' (prototype: nothing is sent)');return}
+  if(e.target.id==='skip'){const r=$('#why').value;if(!r){toast('Pick a reason for skipping');return}const b=B.find(x=>x.id===st.sel);delete st.done[b.id];st.skipped[b.id]=r;render();toast('Skipped and logged')}
 });
-document.addEventListener('change',e=>{
-  if(e.target.name==='o'){const b=B.find(x=>x.id===st.sel);b.offers.forEach((x,i)=>x.on=String(i)===e.target.value);detail()}
-});
+document.addEventListener('change',e=>{if(e.target.name==='o'){st.pick[st.sel]=e.target.value;detail()}});
 $('#search').addEventListener('input',e=>{st.q=e.target.value.toLowerCase().trim();list()});
 render();
 }
