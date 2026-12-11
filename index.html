@@ -4,7 +4,7 @@
 <title>Mortgage Retention Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--side:#f5f6f7;--ink:#1a1a1a;--mute:#646a70;--line:#e3e5e8;--acc:#0b5a48;--accbg:#eef5f2;--neg:#a3321f;--negbg:#fbefec}
+:root{--bg:#fff;--side:#fff;--ink:#0d0d0d;--mute:#0d0d0d;--line:#e6e6e6;--acc:#0d0d0d;--pink:#ffdce8;--pinkdeep:#ff8fb6;--accbg:#ffdce8;--neg:#b42318;--negbg:#fdeceb}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
 button,select,textarea,input{font:inherit;color:inherit}
@@ -23,13 +23,13 @@ h1,h2,p{margin:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
 .seg button{height:34px;border:0;border-left:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
 .seg button:first-child{border-left:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button[aria-pressed=true]{background:var(--pink);font-weight:600}
 .list{list-style:none;margin:0;padding:0}
 .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px;cursor:pointer}
-.item:hover{background:#eceef0}.item[aria-current=true]{background:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.item:hover{background:#fafafa}.item[aria-current=true]{background:#fff5f9;box-shadow:inset 3px 0 0 var(--pinkdeep)}
 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.nm{font-weight:600}
 .r2{font-size:13px;color:var(--mute);margin-top:2px}
-.lvl{font-size:12px;font-weight:600;white-space:nowrap}.lvl.strong{color:var(--acc)}.lvl.early{color:var(--mute)}.lvl.done{color:var(--ink)}
+.lvl{font-size:12px;font-weight:600;white-space:nowrap}.lvl.strong{font-weight:600}.lvl.early{font-weight:400}.lvl.done{color:var(--ink)}
 .empty{padding:20px 16px;color:var(--mute)}
 /* detail */
 .d{display:grid;grid-template-columns:minmax(0,1fr) 330px}
@@ -41,20 +41,20 @@ h1,h2,p{margin:0}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
 .dh h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .sub{color:var(--mute);margin-top:2px}
-.dh{display:block}.lk{margin-top:8px}.lk b{font-size:14px;font-weight:600;color:var(--acc)}.lk b.early{color:var(--ink)}.lk span{font-size:12px;color:var(--mute);margin-left:8px}
+.dh{display:block}.lk{margin-top:8px}.lk b{font-size:14px;font-weight:600;background:linear-gradient(transparent 55%,var(--pink) 55%)}.lk b.early{background:none}.lk span{font-size:12px;color:var(--mute);margin-left:8px}
 @media(max-width:600px){.lk span{display:block;margin-left:0}.row,.aside .row{grid-template-columns:72px minmax(0,1fr)}.row .t{grid-column:2;text-align:left;white-space:normal}}
 section{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 h2{font-size:13px;font-weight:600;margin-bottom:8px}
 .row{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.row .k{color:var(--mute);font-size:12px}.row .t{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
+.row .k{font-size:12px;font-weight:500}.row .t{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
 .aside .row{grid-template-columns:70px minmax(0,1fr) auto}
-.pass{color:var(--acc)!important;font-weight:600}.fail{color:var(--neg)!important;font-weight:600}
+.pass{font-weight:600}.fail{color:var(--neg)!important;font-weight:600}
 .reason{margin-top:10px}.reason b{font-weight:600}
 .ref{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 @media(max-width:700px){.ref{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ref div span{display:block;font-size:12px;color:var(--mute)}.ref div b{font-size:15px;font-weight:600}
-h3{font-size:12px;font-weight:600;color:var(--mute);margin:0 0 2px}.qok{color:var(--acc)}.qno{color:var(--neg)}
+h3{font-size:12px;font-weight:600;color:var(--mute);margin:0 0 2px}.qok{font-weight:500}.qno{color:var(--neg)}
 .inc{margin:8px 0 12px}.inc b{font-weight:600}.inc span{color:var(--mute);font-size:13px}
 .rec{padding:10px 12px;border-radius:6px;background:var(--accbg);margin-bottom:12px}
 .rec.neg{background:var(--negbg)}
@@ -62,10 +62,10 @@ h3{font-size:12px;font-weight:600;color:var(--mute);margin:0 0 2px}.qok{color:va
 .opts{border:1px solid var(--line);border-radius:6px}
 .opt{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
 .opt:first-child{border-top:0}
-.opt input{margin:0;transform:translateY(2px)}
+.opt input{margin:0;transform:translateY(2px);accent-color:#0d0d0d}
 .opt.off{cursor:not-allowed;color:var(--mute)}
 .opt small{display:block;color:var(--mute);font-size:12px}
-.ev{font-weight:600;white-space:nowrap;text-align:right}.ev.neg{color:var(--neg)}.ev.pos{color:var(--acc)}
+.ev{font-weight:600;white-space:nowrap;text-align:right}.ev.neg{color:var(--neg)}.ev.pos{background:linear-gradient(transparent 55%,var(--pink) 55%)}
 .evbox{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:baseline}
 .evbox .big{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .evbox .lbl{font-size:12px;color:var(--mute)}
@@ -74,7 +74,7 @@ h3{font-size:12px;font-weight:600;color:var(--mute);margin:0 0 2px}.qok{color:va
 textarea{width:100%;min-height:290px;border:1px solid var(--line);border-radius:6px;padding:12px;background:#fff;font-size:14px;line-height:1.55;resize:vertical}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .btn{height:38px;border-radius:6px;padding:0 16px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500}
-.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .act select{height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff}
 .state{margin-top:10px;font-size:13px;color:var(--mute)}
 .note{font-size:12px;color:var(--mute);margin-top:16px}
