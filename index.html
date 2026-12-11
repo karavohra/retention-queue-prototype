@@ -135,22 +135,24 @@ const money=v=>(v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'
 const k=v=>(v<0?'−':'+')+'$'+(Math.abs(v)/1000).toFixed(1)+'K';
 const pct=r=>r.toFixed(r*1000%10?3:2)+'%';
 const pmt=(bal,r,yrs)=>{const i=r/1200,n=yrs*12;return bal*i/(1-Math.pow(1+i,-n))};
-const fees=b=>Math.round(b.bal*0.0075/50)*50;
+const fees=b=>Math.round(b.bal*0.0075);
 const worth=b=>NIM*b.bal*YRS+ACQ;                                  // what a kept borrower is worth
 const best=b=>Math.min(b.sheet,b.mkt,b.quote?b.quote.r:99);        // best rate available today
 
 function econ(b,r,fee){                                            // r = offered rate
-  const given=(b.rate-r)/100*b.bal*YRS+fee;                        // discount given over 5 years
-  const keep=worth(b)-fee;
-  return {given,keep,v:b.p*keep-(1-b.p)*given,letgo:given>worth(b)};
+  const cut=Math.round((b.rate-r)/100*b.bal*YRS);                  // rate cut over 5 years
+  const given=cut+fee;                                             // discount given
+  const keep=worth(b)-fee;                                         // value kept, net of closing costs
+  const a=Math.round(b.p*keep), c=Math.round((1-b.p)*given);
+  return {cut,given,keep,a,c,v:a-c,letgo:given>worth(b)};
 }
 function opt(b,type){
   const f=fees(b);
   if(type==='match'){
-    if(!b.quote) return {type,off:true,t:'Match a competing quote',d:'Needs a verified Loan Estimate; none on file'};
+    if(!b.quote) return {type,off:true,t:'Close a verified gap (capped)',d:'Needs a verified Loan Estimate; none on file'};
     const e=econ(b,b.quote.r,f);
-    if(e.letgo) return {type,off:true,t:'Match '+pct(b.quote.r),d:'Closing the gap costs '+money(e.given)+', more than the '+money(worth(b))+' a kept borrower is worth'};
-    return {type,rate:true,r:b.quote.r,fee:f,t:'Match verified quote: '+pct(b.quote.r)+', closing costs waived',d:'New payment '+money(pmt(b.bal,b.quote.r,b.term))+' a month'};}
+    if(e.letgo) return {type,off:true,t:'Close the gap to '+pct(b.quote.r),d:'Closing the gap costs '+money(e.given)+', more than the '+money(worth(b))+' a kept borrower is worth'};
+    return {type,rate:true,r:b.quote.r,fee:f,t:'Close the verified gap (capped): '+pct(b.quote.r)+', closing costs waived',d:'New payment '+money(pmt(b.bal,b.quote.r,b.term))+' a month'};}
   if(type==='refi'){
     if(b.quote&&b.quote.r<b.sheet) return {type,off:true,t:'In-house refinance at '+pct(b.sheet),d:'Above the verified quote; would not keep this borrower'};
     return {type,rate:true,r:b.sheet,fee:f,t:'In-house refinance at '+pct(b.sheet)+', closing costs waived',d:'Same lender, file on hand, faster close. New payment '+money(pmt(b.bal,b.sheet,b.term))+' a month'};}
@@ -204,7 +206,7 @@ function main(){
     recTxt=`<b>Recommended: ${esc(ro.t)}.</b>`+(!e&&neg.length?` A rate offer is worth ${money(evOf(b,neg[0]).v)} here: most of the discount would go to someone likely to stay.`:'');}
   const e=evOf(b,cur);
   const evHtml=e?`<div class="evbox"><div><div class="big">${money(e.v)}</div><div class="lbl">Expected value of this offer</div></div>
-    <p>${Math.round(b.p*100)}% chance of leaving × ${money(e.keep)} value kept, minus ${100-Math.round(b.p*100)}% chance of staying × ${money(e.given)} discount given. Over ${YRS} years: ${NIM*100}% margin plus ${money(ACQ)} not spent winning a replacement; closing costs waived.</p></div>`
+    <p>Value kept: ${money(worth(b))} worth − ${money(cur.fee)} closing costs waived (0.75% × ${money(b.bal)}) = <b>${money(e.keep)}</b>.<br>Discount given if they would have stayed: ${(b.rate-cur.r).toFixed(3).replace(/0+$/,'')}% rate cut × ${money(b.bal)} × ${YRS} years = ${money(e.cut)}, + ${money(cur.fee)} closing costs = <b>${money(e.given)}</b>.<br>Expected value: ${Math.round(b.p*100)}% × ${money(e.keep)} − ${100-Math.round(b.p*100)}% × ${money(e.given)} = ${money(e.a)} − ${money(e.c)} = <b>${money(e.v)}</b>.</p></div>`
    :`<div class="evbox"><div><div class="big">$0</div><div class="lbl">Discount given</div></div><p>No rate cut, so nothing is given away if the borrower would have stayed.</p></div>`;
   const status=st.done[b.id]?'<div class="state">Approved and logged. One offer per borrower, so this offer is final. Follow-up due in 2 days.</div>':st.skipped[b.id]?`<div class="state">Skipped: ${esc(st.skipped[b.id])}. Logged for next week’s ranking.</div>`:'';
   $('#main').innerHTML=`
